@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>فال حافظ شب یلدا | دیوان سه‌بعدی حافظ شیرازی</title>
+  <meta name="description" content="تجربهٔ سه‌بعدی و تعاملی فال حافظ بر سر سفرهٔ شب یلدا با طومار پوست آهو، خط نستعلیق، صفحات واقعی و جستجوی کامل ۴۹۵ غزل." />
+
+  <link rel="stylesheet" href="./styles/fonts.css" />
+  <link rel="stylesheet" href="./styles/main.css" />
+  <link rel="stylesheet" href="./styles/scroll.css" />
+  <link rel="stylesheet" href="./styles/panels.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Fullscreen 3D Canvas Stage -->
+  <div id="scene-container" class="scene-container" aria-label="صحنه سه‌بعدی شب یلدا و دیوان حافظ"></div>
+
+  <!-- Soft atmospheric loading veil -->
+  <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="loading-medallion" aria-hidden="true"></div>
+      <h1 class="loading-title nastaliq">فال حافظ شب یلدا</h1>
+      <p id="loading-status" class="loading-status">در حال آماده‌سازی دیوان و سفرهٔ یلدا…</p>
+      <div class="loading-bar"><span id="loading-progress"></span></div>
+    </div>
+  </div>
+
+  <!-- Minimal top HUD -->
+  <header id="hud-top" class="hud-top" hidden>
+    <div class="hud-brand">
+      <span class="hud-dot" aria-hidden="true"></span>
+      <span class="hud-title nastaliq">دیوان حافظ</span>
+      <span id="hud-page-badge" class="hud-badge" hidden></span>
+    </div>
+
+    <div class="hud-actions" role="toolbar" aria-label="ابزارهای دیوان">
+      <button id="btn-search" class="hud-btn" type="button" title="جستجو در دیوان حافظ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span>جستجو و فهرست</span>
+      </button>
+      <button id="btn-music" class="hud-btn hud-icon-btn" type="button" aria-pressed="true" title="آهنگ سنتی پس‌زمینه">
+        <svg id="icon-music-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <svg id="icon-music-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M3 3l18 18"/></svg>
+      </button>
+      <button id="btn-sound" class="hud-btn hud-icon-btn" type="button" aria-pressed="false" title="صداهای ورق‌زدن">
+        <svg id="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+        <svg id="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>
+      </button>
+      <button id="btn-restart" class="hud-btn hud-icon-btn" type="button" title="شروع دوباره از طومار">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Niyat guiding banner (shown while finger glides across pages) -->
+  <div id="niyat-banner" class="niyat-banner" hidden aria-live="polite">
+    <p class="niyat-main nastaliq">نیت کنید…</p>
+    <p class="niyat-sub">هرگاه دلتان آرام و آماده شد، روی کتاب یا صفحه کلیک کنید</p>
+    <div class="niyat-live-page">
+      <span id="niyat-dir-arrow" class="niyat-dir-arrow" aria-hidden="true">←</span>
+      <span>صفحهٔ کنونی لبهٔ دیوان:</span>
+      <strong id="niyat-page-indicator">صفحهٔ ۳</strong>
+    </div>
+  </div>
+
+  <!-- Deer-skin parchment scroll overlay (shown right after book lifts from cradle) -->
+  <section id="scroll-overlay" class="scroll-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="scroll-heading">
+    <div class="scroll-stage">
+      <div class="scroll-assembly" id="scroll-assembly">
+        <div class="scroll-rod scroll-rod-top" aria-hidden="true">
+          <span class="rod-finial rod-left"></span>
+          <span class="rod-wood"></span>
+          <span class="rod-finial rod-right"></span>
+        </div>
+
+        <div class="scroll-parchment">
+          <div class="scroll-inner-border">
+            <div class="scroll-ornament" aria-hidden="true">✦ ۞ ✦</div>
+            <p class="scroll-bismillah nastaliq">بسم الله الرحمن الرحیم</p>
+            <h2 id="scroll-heading" class="scroll-text nastaliq">
+              ابتدا فاتحه و صلواتی نثار روح پاک<br />
+              خواجه شمس‌الدین محمد حافظ شیرازی<br />
+              بفرستید
+            </h2>
+            <p class="scroll-note nastaliq">
+              آنگاه با دلی آرام نیت کنید و دستانتان را به لسان‌الغیب بسپارید
+            </p>
+            <div class="scroll-ornament scroll-ornament-bottom" aria-hidden="true">❖ ─── ۞ ─── ❖</div>
+          </div>
+        </div>
+
+        <div class="scroll-rod scroll-rod-bottom" aria-hidden="true">
+          <span class="rod-finial rod-left"></span>
+          <span class="rod-wood"></span>
+          <span class="rod-finial rod-right"></span>
+        </div>
+      </div>
+
+      <div class="scroll-cta-wrap">
+        <button id="btn-gave-fatiha" class="btn-fatiha" type="button">
+          <span class="btn-fatiha-glow" aria-hidden="true"></span>
+          <span class="btn-fatiha-label nastaliq">دادم</span>
+          <span class="btn-fatiha-sub">فاتحه و صلوات نثار شد • رفتن به نیت</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Left vs Right page choice overlay (shown once pointer stops on a spread) -->
+  <section id="choice-overlay" class="choice-overlay" hidden aria-label="انتخاب صفحهٔ راست یا چپ">
+    <div class="choice-header">
+      <p class="choice-title nastaliq">کدام صفحه گشوده شود؟</p>
+      <p class="choice-sub">با نیت دلتان، صفحهٔ راست یا صفحهٔ چپ را برگزینید</p>
+    </div>
+
+    <div class="choice-buttons">
+      <button id="btn-choose-right" class="choice-btn choice-btn-right" type="button">
+        <span class="choice-ornament" aria-hidden="true">۞</span>
+        <span class="choice-label nastaliq">صفحهٔ راست</span>
+        <span id="choice-right-meta" class="choice-meta"></span>
+      </button>
+
+      <button id="btn-choose-left" class="choice-btn choice-btn-left" type="button">
+        <span class="choice-ornament" aria-hidden="true">۞</span>
+        <span class="choice-label nastaliq">صفحهٔ چپ</span>
+        <span id="choice-left-meta" class="choice-meta"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Subtle bottom-center reading actions when book is open -->
+  <nav id="reading-bar" class="reading-bar" hidden aria-label="کنترل صفحات کتاب">
+    <button id="btn-prev-spread" class="reading-btn" type="button" title="غزل قبلی">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      <span>صفحهٔ قبل</span>
+    </button>
+
+    <button id="btn-open-reader" class="reading-btn reading-btn-primary" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h8z"/></svg>
+      <span>مطالعهٔ کامل فال</span>
+    </button>
+
+    <button id="btn-fal-again" class="reading-btn reading-btn-gold" type="button" title="گرفتن فال دوباره">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      <span>فال دوباره</span>
+    </button>
+
+    <button id="btn-next-spread" class="reading-btn" type="button" title="غزل بعدی">
+      <span>صفحهٔ بعد</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+  </nav>
+
+  <!-- Floating zoom & camera presets -->
+  <aside id="camera-controls" class="camera-controls" hidden aria-label="بزرگ‌نمایی و زاویه دید">
+    <button id="btn-zoom-in" class="cam-btn" type="button" title="بزرگ‌نمایی (+)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>
+    </button>
+    <button id="btn-zoom-out" class="cam-btn" type="button" title="کوچک‌نمایی (-)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 11h6"/></svg>
+    </button>
+    <span class="cam-divider" aria-hidden="true"></span>
+    <button id="btn-cam-book" class="cam-btn cam-text-btn" type="button" title="نمای کتاب">کتاب</button>
+    <button id="btn-cam-page" class="cam-btn cam-text-btn" type="button" title="بزرگ‌نمایی صفحات">متن</button>
+    <button id="btn-cam-table" class="cam-btn cam-text-btn" type="button" title="نمای میز یلدا">میز</button>
+  </aside>
+
+  <!-- Searchable Divan Drawer -->
+  <aside id="search-drawer" class="search-drawer" hidden aria-label="جستجو در دیوان حافظ">
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-title nastaliq">فهرست و جستجوی دیوان</h2>
+        <p class="drawer-subtitle">۴۹۵ غزل • ۹۹۲ صفحه • جستجو در شعر، معنی و تعبیر</p>
+      </div>
+      <button id="btn-close-search" class="icon-close" type="button" aria-label="بستن فهرست">✕</button>
+    </div>
+
+    <div class="drawer-controls">
+      <div class="search-input-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="search-input" type="search" placeholder="جستجوی مصرع، کلمه، شماره غزل یا صفحه (مثلاً: شب یلدا یا ۴۶۵)" autocomplete="off" />
+      </div>
+      <div class="search-meta-row">
+        <select id="theme-filter" aria-label="فیلتر بر اساس موضوع">
+          <option value="">همهٔ موضوعات</option>
+        </select>
+        <span id="search-count" class="search-count">۴۹۵ غزل</span>
+      </div>
+    </div>
+
+    <ul id="search-results" class="search-results" role="list"></ul>
+  </aside>
+
+  <!-- Full-detail Parchment Reader Modal -->
+  <div id="reader-modal" class="reader-modal" hidden role="dialog" aria-modal="true" aria-labelledby="reader-title">
+    <div class="reader-backdrop" id="reader-backdrop"></div>
+    <article class="reader-card">
+      <header class="reader-header">
+        <div>
+          <p id="reader-page-meta" class="reader-page-meta"></p>
+          <h2 id="reader-title" class="reader-title nastaliq"></h2>
+        </div>
+        <div class="reader-header-actions">
+          <button id="btn-copy-faal" class="reader-pill-btn" type="button">کپی فال</button>
+          <button id="btn-close-reader" class="icon-close" type="button" aria-label="بستن مطالعه">✕</button>
+        </div>
+      </header>
+
+      <div class="reader-body">
+        <section class="reader-col reader-poem-col">
+          <div class="reader-section-label">متن کامل غزل</div>
+          <div id="reader-beyts" class="reader-beyts"></div>
+          <div id="reader-themes" class="reader-themes"></div>
+        </section>
+
+        <section class="reader-col reader-meaning-col">
+          <div class="reader-section-label">معنی و خلاصهٔ فال</div>
+          <p id="reader-short-meaning" class="reader-paragraph reader-highlight"></p>
+
+          <div class="reader-section-label">تعبیر فال</div>
+          <p id="reader-tabeer" class="reader-paragraph"></p>
+
+          <div class="reader-section-label">نتیجهٔ تفأل بر اساس نیت‌ها</div>
+          <ol id="reader-natije-list" class="reader-natije-list"></ol>
+        </section>
+      </div>
+    </article>
+  </div>
+
+  <!-- Transient subtle toast -->
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <!-- No-WebGL fallback message -->
+  <noscript>
+    <div class="noscript-msg">برای نمایش صحنهٔ سه‌بعدی فال حافظ شب یلدا، لطفاً جاوااسکریپت را فعال کنید.</div>
+  </noscript>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
